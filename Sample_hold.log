@@ -1,6 +1,6 @@
 LTspice 26.0.2 for Windows
 Circuit: C:\users\lucas\Documents\analogicos\projeto\projeto\Sample_hold.net
-Start Time: Sun Oct  4 16:56:22 2026
+Start Time: Sun Oct  4 18:13:08 2026
 solver = Normal
 Maximum thread count: 12
 tnom = 27
@@ -16,7 +16,7 @@ Direct Newton iteration failed to find operating point.
 Starting Gmin stepping
 Gmin stepping succeeded in finding the operating point.
 
-Total elapsed time: 0.376 seconds.
+Total elapsed time: 0.429 seconds.
 
 Files loaded:
 C:\users\lucas\Documents\analogicos\projeto\projeto\Sample_hold.net
