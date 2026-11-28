@@ -1,0 +1,58 @@
+* ======================================================================
+* Modelo SPICE Comportamental: Texas Instruments OPT101
+* Fotodiodo Monolítico e Amplificador de Transimpedância
+* ======================================================================
+* Mapeamento de Pinos:
+*   1 (VS)     : Alimentação Positiva (2.7V a 36V)
+*   2 (INM)    : Entrada Inversora (-In) / Catodo do Fotodiodo
+*   3 (VM)     : Alimentação Negativa (-V) ou Terra
+*   4 (FB)     : Terminal do Resistor de Realimentação Interno de 1 MOhm
+*   5 (OUT)    : Saída do Amplificador (Output)
+*   8 (COM)    : Comum (Anodo do Fotodiodo)
+*   P_OPT      : Entrada Virtual de Potência Óptica (1V = 1W; 1uV = 1uW)
+* ======================================================================
+
+.SUBCKT OPT101 VS INM VM FB OUT COM P_OPT PARAMS: RESP=0.45
+
+* --- 1. Fotodiodo (Catodo em INM, Anodo em COM) ---
+* Entrada óptica com impedância de 1 GOhm para evitar nó flutuante
+R_OPT P_OPT 0 1G
+* Fotocorrente gerada: Id = Potência_Óptica * Responsividade (0.45 A/W @ 650nm)
+G_PHOTO INM COM VALUE={MAX(0, V(P_OPT)) * RESP}
+* Corrente de escuro (2.5 pA), capacitância (1200 pF) e diodo do fotodiodo
+I_DARK INM COM 2.5p
+D_PD COM INM D_PHOTO
+.MODEL D_PHOTO D(IS=2.5p CJO=1200p BV=40)
+
+* --- 2. Rede de Realimentação Interna ---
+* 1 MOhm e 3 pF entre pino 2 (-In) e pino 4 (Feedback)
+R_FB INM FB 1Meg
+C_FB1 INM FB 3p
+* 8 pF internos entre pino 2 (-In) e pino 5 (Output)
+C_FB2 INM OUT 8p
+
+* --- 3. Tensão de Pedestal Interna (VB = 7.5 mV) ---
+V_PED INP COM 7.5m
+
+* --- 4. Amplificador Operacional Interno ---
+* Corrente quiescente típica (120 uA)
+I_Q VS VM 120u
+* Corrente de polarização da entrada inversora (165 pA saindo do nó)
+I_BIAS COM INM 165p
+
+* Impedâncias de entrada (Diferencial: 400M || 5pF ; Modo Comum: 250G || 35pF)
+R_ID INP INM 400Meg
+C_ID INP INM 5p
+R_ICM1 INM VM 250G
+C_ICM1 INM VM 35p
+
+* Estágio de Ganho e Polo Dominante (Aol = 90 dB = 31622.77, GBW = 2 MHz -> fp = 63.25 Hz)
+G_GAIN VM N_GAIN VALUE={31.62277 * (V(INP, INM))}
+R_GAIN N_GAIN VM 1k
+C_GAIN N_GAIN VM 2.516u
+
+* Limitação da excursão de saída: V_VM até (V_VS - 1.3V) e resistência de saída
+B_CLAMP N_OUT VM V=LIMIT(V(N_GAIN, VM), 0, V(VS, VM) - 1.3)
+R_OUT N_OUT OUT 50
+
+.ENDS OPT101
