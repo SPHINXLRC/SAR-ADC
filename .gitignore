@@ -1,0 +1,6 @@
+# Resultados e logs do LTspice
+*.raw
+*.log
+*.fft
+*.net
+*.imp
