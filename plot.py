@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # --- Parâmetros da simulação (mesmos do LTspice) ---
-fs = 1.0 / 1440e-6      # ~694.444 Hz
+fs = 2000      # ~694.444 Hz
 Ts = 1.0 / fs
 T_ctrl = (Ts / 9.0) / 8.0   # 20 us (fim da janela de amostragem do S&H)
 Vref = 2.0
@@ -87,5 +87,24 @@ ax2.set_ylabel("INL (LSB)")
 ax2.grid(True, alpha=0.3)
 ax2.legend()
 
+plt.tight_layout()
+plt.show()
+
+# 1. Imprime a contagem exata de amostras entre os códigos 120 e 139
+print("Código : Amostras (H[k])")
+for k in range(120, 140):
+    print(f"  {k:3d}  : {H[k]:2d} {'<-- MISSING CODE' if H[k] == 0 else ''}")
+
+# 2. Zoom da curva de transferência (códigos 120 a 138)
+mask = (codes >= 118) & (codes <= 140)
+plt.figure(figsize=(9, 4))
+plt.step(vin_samp[mask], codes[mask], where="post", label="Medido")
+plt.plot(vin_samp[mask], vin_samp[mask] * (256.0 / Vref), "--", label="Ideal")
+plt.yticks(np.arange(118, 141, 1))
+plt.grid(True, which="both", alpha=0.4)
+plt.xlabel("Vin amostrado (V)")
+plt.ylabel("Código")
+plt.title("Zoom na Curva de Transferência (1 linha horizontal = 1 LSB)")
+plt.legend()
 plt.tight_layout()
 plt.show()
